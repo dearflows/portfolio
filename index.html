@@ -4,522 +4,655 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Portfolio</title>
+<title>PORTFOLIO</title>
 
 <style>
-
 * {
   box-sizing: border-box;
 }
 
-body {
+html, body {
   margin: 0;
-  background: #ffffff;
-  color: #333333;
+  padding: 0;
+  background: #fff;
+  color: #222;
   font-family: Arial, sans-serif;
 }
 
-.portfolio {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 20px;
+body {
+  overflow-x: hidden;
 }
 
-section {
-  margin-bottom: 60px;
+#portfolio {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 30px 20px;
+}
+
+.section {
+  margin-bottom: 48px;
+}
+
+.section:last-child {
+  margin-bottom: 0;
 }
 
 h2 {
-  font-size: 16px;
+  margin: 0 0 30px;
+  font-size: 17px;
   font-weight: 400;
-  letter-spacing: 3px;
+  letter-spacing: 4px;
   text-align: center;
-  margin: 25px 0;
 }
 
-/* 슬라이드 영역 */
-
-.slider {
-  position: relative;
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 auto;
-  overflow: hidden;
-  border-radius: 20px;
-  background: transparent;
+.gallery {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  align-items: start;
+  gap: 18px;
 }
 
-/* 이미지 크기 자동 조절 */
-
-.slider img {
-  display: block;
-  width: auto;
-  max-width: 100%;
-  height: auto;
-  margin: 0 auto;
-  border-radius: 20px;
-  cursor: zoom-in;
-}
-
-/* 이미지가 없을 때 */
-
-.placeholder {
-  width: min(600px, 85vw);
-  max-width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #f5f5f5;
-  color: #aaaaaa;
+.image-area {
+  min-width: 0;
+  min-height: 132px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
-  border-radius: 20px;
 }
 
-[hidden] {
-  display: none !important;
+.artwork {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  cursor: zoom-in;
+  animation: fadeIn .35s ease;
 }
 
-/* 좌우 화살표 */
+.illustration .artwork {
+  max-width: min(100%, 700px);
+  max-height: 450px;
+}
+
+.character .artwork {
+  max-width: min(100%, 650px);
+  max-height: 500px;
+}
+
+.reference .artwork {
+  max-width: min(100%, 800px);
+  max-height: 450px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: .25;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
 .arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
   width: 36px;
   height: 36px;
-  padding: 0;
-  border: 1px solid #dddddd;
+  margin-top: 100px;
+  border: none;
   border-radius: 50%;
-  background: rgba(255,255,255,0.9);
-  color: #333333;
-  font-size: 24px;
-  line-height: 1;
+  background: #f2f2f2;
+  color: #555;
+  font-size: 23px;
   cursor: pointer;
-  z-index: 10;
-  transition: background 0.2s;
+  transition: background .2s;
 }
 
 .arrow:hover {
-  background: #eeeeee;
+  background: #ddd;
 }
 
-.prev {
-  left: 12px;
+.arrow.hidden {
+  visibility: hidden;
 }
-
-.next {
-  right: 12px;
-}
-
-/* 하단 페이지 점 */
 
 .dots {
   display: flex;
   justify-content: center;
-  flex-wrap: wrap;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 15px;
 }
 
 .dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   padding: 0;
-  border: 0;
+  border: none;
   border-radius: 50%;
-  background: #dddddd;
+  background: #d8d8d8;
   cursor: pointer;
 }
 
 .dot.active {
-  background: #555555;
+  background: #555;
 }
 
-/* 이미지 확대 화면 */
+.empty {
+  color: #aaa;
+  font-size: 13px;
+  padding: 30px 0;
+}
 
-.lightbox {
-  display: none;
+/* 전체 화면 이미지 뷰어 */
+
+#viewer {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.92);
-  z-index: 999;
-  align-items: center;
-  justify-content: center;
-  cursor: zoom-out;
-  padding: 20px;
+  z-index: 999999;
+  background: rgba(0,0,0,.94);
+  display: none;
+  overflow: hidden;
+  color: #fff;
 }
 
-.lightbox img {
-  max-width: 100%;
-  max-height: 95vh;
-  object-fit: contain;
+#viewer.open {
+  display: block;
 }
 
-.close {
+#viewer:fullscreen {
+  width: 100%;
+  height: 100%;
+  background: #111;
+}
+
+#stage {
   position: absolute;
-  top: 15px;
-  right: 20px;
-  border: none;
-  background: transparent;
-  color: white;
-  font-size: 32px;
-  cursor: pointer;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
 }
 
-/* 모바일 화면 */
+#stage.dragging {
+  cursor: grabbing;
+}
+
+#zoomImage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: none;
+  max-height: none;
+  transform-origin: center;
+  user-select: none;
+  pointer-events: none;
+}
+
+#closeViewer {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 10;
+  width: 44px;
+  height: 44px;
+  font-size: 28px;
+}
+
+.controls {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 30px;
+  background: rgba(40,40,40,.9);
+  z-index: 10;
+  white-space: nowrap;
+}
+
+.viewer-button {
+  border: none;
+  border-radius: 20px;
+  background: rgba(255,255,255,.12);
+  color: white;
+  padding: 10px 15px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.viewer-button:hover {
+  background: rgba(255,255,255,.25);
+}
+
+#zoomLabel {
+  font-size: 12px;
+  min-width: 42px;
+  text-align: center;
+}
 
 @media (max-width: 600px) {
-
-  .portfolio {
-    padding: 10px;
-  }
-
-  section {
-    margin-bottom: 40px;
+  #portfolio {
+    padding: 22px 8px;
   }
 
   h2 {
-    font-size: 14px;
+    font-size: 13px;
     letter-spacing: 2px;
+    margin-bottom: 22px;
   }
 
-  .slider,
-  .slider img,
-  .placeholder {
-    border-radius: 12px;
+  .section {
+    margin-bottom: 35px;
+  }
+
+  .gallery {
+    grid-template-columns: 26px minmax(0,1fr) 26px;
+    gap: 6px;
   }
 
   .arrow {
-    width: 28px;
-    height: 28px;
-    font-size: 20px;
+    width: 26px;
+    height: 26px;
+    font-size: 18px;
+    margin-top: 60px;
   }
 
-  .prev {
-    left: 8px;
+  .image-area {
+    min-height: 86px;
   }
 
-  .next {
-    right: 8px;
+  .controls {
+    gap: 4px;
   }
 
+  .viewer-button {
+    padding: 9px 12px;
+  }
 }
-
 </style>
 </head>
 
 <body>
 
-<main class="portfolio" id="portfolio"></main>
+<main id="portfolio">
 
-<!-- 이미지 확대 화면 -->
+  <section class="section illustration">
+    <h2>ILLUSTRATION</h2>
+    <div id="illust"></div>
+  </section>
 
-<div class="lightbox" id="lightbox"
-     onclick="closeImage()">
+  <section class="section character">
+    <h2>CHARACTER DESIGN</h2>
+    <div id="character"></div>
+  </section>
 
-  <button class="close"
+  <section class="section reference">
+    <h2>REFERENCE SHEET</h2>
+    <div id="reference"></div>
+  </section>
+
+</main>
+
+<div id="viewer">
+  <div id="stage">
+    <img id="zoomImage" alt="" draggable="false">
+  </div>
+
+  <button id="closeViewer"
+          class="viewer-button"
           aria-label="닫기">×</button>
 
-  <img id="largeImage" alt="확대 이미지">
-
+  <div class="controls">
+    <button class="viewer-button" id="minus">−</button>
+    <span id="zoomLabel">100%</span>
+    <button class="viewer-button" id="plus">+</button>
+    <button class="viewer-button" id="original">원본</button>
+    <button class="viewer-button" id="fit">맞춤</button>
+  </div>
 </div>
 
 <script>
 
-/* =================================
-   일러스트 이미지 목록
-================================= */
+/* 이미지 목록 */
 
-const illustrations = [
-  "images/illust01.png",
-  "images/illust02.png",
-  "images/illust03.png",
-  "images/illust04.png",
-  "images/illust05.png",
-  "images/illust06.png",
-  "images/illust07.png",
-  "images/illust08.png"
-];
-
-
-/* =================================
-   캐릭터 디자인 이미지 목록
-================================= */
-
-const characters = [
-  "images/character01.png",
-  "images/character02.png",
-  "images/character03.png"
-];
-
-
-/* =================================
-   원화 · 삼면도 이미지 목록
-================================= */
-
-const references = [
-  "images/reference01.png",
-  "images/reference02.png",
-  "images/reference03.png"
-];
-
-
-/* 카테고리 설정 */
+function imageList(prefix, count) {
+  return Array.from({length: count}, (_, i) =>
+    `images/${prefix}${String(i + 1).padStart(2, '0')}.png`
+  );
+}
 
 const galleries = [
   {
-    title: "ILLUSTRATION",
-    images: illustrations,
-    index: 0
+    id: 'illust',
+    files: imageList('illust', 8)
   },
   {
-    title: "CHARACTER DESIGN",
-    images: characters,
-    index: 0
+    id: 'character',
+    files: imageList('character', 3)
   },
   {
-    title: "REFERENCE SHEET",
-    images: references,
-    index: 0
+    id: 'reference',
+    files: imageList('reference', 3)
   }
 ];
 
+/* 아트머그 높이 자동 조절 */
 
-/* 슬라이드 생성 */
+const portfolio = document.getElementById('portfolio');
+let lastHeight = 0;
 
-function createGallery(gallery) {
+function sendHeight(force = false) {
+  const height = Math.ceil(
+    portfolio.getBoundingClientRect().height
+  );
 
-  const section = document.createElement("section");
+  if (!force && height === lastHeight) return;
+  lastHeight = height;
 
-  section.innerHTML = `
-    <h2>${gallery.title}</h2>
+  window.parent.postMessage({
+    type: 'embedHeight',
+    height: height
+  }, '*');
+}
 
-    <div class="slider">
+new ResizeObserver(() => {
+  sendHeight();
+}).observe(portfolio);
 
-      <div class="placeholder">
-        이미지 준비 중
-      </div>
+window.addEventListener('load', () => sendHeight(true));
+window.addEventListener('resize', () => sendHeight(true));
 
-      <img alt="${gallery.title}" hidden>
+window.addEventListener('message', e => {
+  if (
+    e.source === window.parent &&
+    e.data?.type === 'requestHeight'
+  ) {
+    sendHeight(true);
+  }
+});
 
-      <button class="arrow prev"
-              aria-label="이전 작품"
-              hidden>‹</button>
+/* 실제 존재하는 이미지 확인 */
 
-      <button class="arrow next"
-              aria-label="다음 작품"
-              hidden>›</button>
+function checkImage(src) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(src);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
 
+/* 슬라이드 */
+
+async function createGallery(config) {
+  const root = document.getElementById(config.id);
+
+  const files = (
+    await Promise.all(config.files.map(checkImage))
+  ).filter(Boolean);
+
+  if (!files.length) {
+    root.innerHTML =
+      '<div class="empty" style="text-align:center">준비 중입니다.</div>';
+    sendHeight(true);
+    return;
+  }
+
+  let current = 0;
+
+  root.innerHTML = `
+    <div class="gallery">
+      <button class="arrow prev" aria-label="이전">‹</button>
+      <div class="image-area"></div>
+      <button class="arrow next" aria-label="다음">›</button>
     </div>
-
     <div class="dots"></div>
   `;
 
-  document.getElementById("portfolio")
-    .appendChild(section);
-
-  const img = section.querySelector("img");
-  const placeholder = section.querySelector(".placeholder");
-  const prev = section.querySelector(".prev");
-  const next = section.querySelector(".next");
-  const dots = section.querySelector(".dots");
-
-  let validImages = [];
-
-
-  /* 등록된 이미지만 표시 */
-
-  function checkImage(src) {
-
-    return new Promise(resolve => {
-
-      const test = new Image();
-
-      test.onload = () => resolve(src);
-      test.onerror = () => resolve(null);
-
-      test.src = src;
-
-    });
-
-  }
-
-
-  /* 슬라이드 화면 갱신 */
+  const area = root.querySelector('.image-area');
+  const dots = root.querySelector('.dots');
+  const prev = root.querySelector('.prev');
+  const next = root.querySelector('.next');
 
   function render() {
+    area.innerHTML = '';
 
-    dots.innerHTML = "";
+    const img = new Image();
+    img.className = 'artwork';
+    img.alt = '포트폴리오 작품';
+    img.draggable = false;
+    img.onload = () => sendHeight(true);
 
-    if (!validImages.length) {
+    img.onclick = () => openViewer(files[current]);
+    img.src = files[current];
 
-      img.hidden = true;
-      placeholder.hidden = false;
-      prev.hidden = true;
-      next.hidden = true;
+    area.appendChild(img);
 
-      return;
+    dots.innerHTML = '';
 
-    }
-
-    img.src = validImages[gallery.index];
-
-    img.hidden = false;
-    placeholder.hidden = true;
-
-    prev.hidden = validImages.length < 2;
-    next.hidden = validImages.length < 2;
-
-    if (validImages.length > 1) {
-
-      validImages.forEach((src, index) => {
-
-        const dot = document.createElement("button");
-
-        dot.className =
-          index === gallery.index
-          ? "dot active"
-          : "dot";
-
-        dot.setAttribute(
-          "aria-label",
-          "작품 " + (index + 1)
-        );
-
+    if (files.length > 1) {
+      files.forEach((_, i) => {
+        const dot = document.createElement('button');
+        dot.className = 'dot' +
+          (i === current ? ' active' : '');
+        dot.setAttribute('aria-label', `${i + 1}번 작품`);
         dot.onclick = () => {
-
-          gallery.index = index;
+          current = i;
           render();
-
         };
-
         dots.appendChild(dot);
-
       });
-
     }
 
+    requestAnimationFrame(() => sendHeight(true));
   }
 
-
-  /* 이전 · 다음 이미지 */
-
-  function move(direction) {
-
-    const length = validImages.length;
-
-    if (!length) return;
-
-    gallery.index =
-      (gallery.index + direction + length)
-      % length;
-
+  function move(n) {
+    current = (current + n + files.length) % files.length;
     render();
-
   }
 
   prev.onclick = () => move(-1);
   next.onclick = () => move(1);
 
-
-  /* 이미지 클릭 시 확대 */
-
-  let lastSwipe = 0;
-
-  img.onclick = () => {
-
-    if (Date.now() - lastSwipe < 400) return;
-
-    openImage(img.src);
-
-  };
-
-
-  /* 모바일 터치 슬라이드 */
-
-  let touchStart = 0;
-
-  img.addEventListener("touchstart", e => {
-
-    touchStart = e.changedTouches[0].clientX;
-
-  }, { passive: true });
-
-  img.addEventListener("touchend", e => {
-
-    const distance =
-      e.changedTouches[0].clientX - touchStart;
-
-    if (Math.abs(distance) > 50) {
-
-      lastSwipe = Date.now();
-
-      if (distance > 50) move(-1);
-      if (distance < -50) move(1);
-
-    }
-
-  }, { passive: true });
-
-
-  /* 존재하는 이미지 불러오기 */
-
-  Promise.all(
-    gallery.images.map(checkImage)
-  ).then(results => {
-
-    validImages = results.filter(Boolean);
-
-    render();
-
-  });
-
-}
-
-
-/* 이미지 확대 */
-
-function openImage(src) {
-
-  document.getElementById("largeImage").src = src;
-
-  document.getElementById("lightbox")
-    .style.display = "flex";
-
-  document.body.style.overflow = "hidden";
-
-}
-
-
-/* 이미지 확대 닫기 */
-
-function closeImage() {
-
-  document.getElementById("lightbox")
-    .style.display = "none";
-
-  document.body.style.overflow = "";
-
-}
-
-
-/* ESC 키로 확대 화면 닫기 */
-
-document.addEventListener("keydown", e => {
-
-  if (e.key === "Escape") {
-    closeImage();
+  if (files.length <= 1) {
+    prev.classList.add('hidden');
+    next.classList.add('hidden');
+    dots.style.display = 'none';
   }
 
+  let startX = 0;
+  let startY = 0;
+
+  area.addEventListener('touchstart', e => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, {passive: true});
+
+  area.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+
+    if (Math.abs(dx) > 45 &&
+        Math.abs(dx) > Math.abs(dy)) {
+      move(dx < 0 ? 1 : -1);
+    }
+  }, {passive: true});
+
+  render();
+}
+
+/* 전체 화면 확대 뷰어 */
+
+const viewer = document.getElementById('viewer');
+const stage = document.getElementById('stage');
+const zoomImage = document.getElementById('zoomImage');
+const zoomLabel = document.getElementById('zoomLabel');
+
+let scale = 1;
+let offsetX = 0;
+let offsetY = 0;
+let dragging = false;
+let startX = 0;
+let startY = 0;
+let opening = false;
+
+function updateZoom() {
+  zoomImage.style.transform =
+    `translate(-50%, -50%) translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
+
+  zoomLabel.textContent = Math.round(scale * 100) + '%';
+}
+
+function fitImage() {
+  if (!zoomImage.naturalWidth) return;
+
+  scale = Math.min(
+    (stage.clientWidth * .92) / zoomImage.naturalWidth,
+    (stage.clientHeight * .85) / zoomImage.naturalHeight,
+    1
+  );
+
+  offsetX = 0;
+  offsetY = 0;
+  updateZoom();
+}
+
+async function openViewer(src) {
+  if (opening) return;
+  opening = true;
+
+  viewer.classList.add('open');
+
+  zoomImage.onload = fitImage;
+  zoomImage.src = src;
+
+  try {
+    if (viewer.requestFullscreen) {
+      await viewer.requestFullscreen();
+    } else if (viewer.webkitRequestFullscreen) {
+      await viewer.webkitRequestFullscreen();
+    } else if (window.self !== window.top) {
+      throw new Error('Fullscreen unavailable');
+    }
+
+    requestAnimationFrame(fitImage);
+
+  } catch (error) {
+    if (window.self !== window.top) {
+      viewer.classList.remove('open');
+
+      // 전체 화면이 차단된 경우
+      // 원본 이미지를 새 탭으로 표시
+      window.open(src, '_blank', 'noopener');
+    } else {
+      fitImage();
+    }
+  } finally {
+    opening = false;
+  }
+}
+
+function closeViewer() {
+  viewer.classList.remove('open');
+
+  if (document.fullscreenElement === viewer) {
+    document.exitFullscreen().catch(() => {});
+  } else if (
+    document.webkitFullscreenElement === viewer
+  ) {
+    document.webkitExitFullscreen();
+  }
+}
+
+function changeZoom(factor) {
+  scale = Math.max(.02, Math.min(5, scale * factor));
+  updateZoom();
+}
+
+document.getElementById('closeViewer').onclick =
+  closeViewer;
+
+document.getElementById('plus').onclick =
+  () => changeZoom(1.2);
+
+document.getElementById('minus').onclick =
+  () => changeZoom(1 / 1.2);
+
+document.getElementById('fit').onclick = fitImage;
+
+document.getElementById('original').onclick = () => {
+  scale = 1;
+  offsetX = 0;
+  offsetY = 0;
+  updateZoom();
+};
+
+stage.addEventListener('wheel', e => {
+  e.preventDefault();
+  changeZoom(e.deltaY < 0 ? 1.12 : 1 / 1.12);
+}, {passive: false});
+
+stage.addEventListener('pointerdown', e => {
+  dragging = true;
+  startX = e.clientX - offsetX;
+  startY = e.clientY - offsetY;
+  stage.classList.add('dragging');
+  stage.setPointerCapture(e.pointerId);
 });
 
+stage.addEventListener('pointermove', e => {
+  if (!dragging) return;
 
-/* 전체 카테고리 실행 */
+  offsetX = e.clientX - startX;
+  offsetY = e.clientY - startY;
+  updateZoom();
+});
+
+function stopDragging() {
+  dragging = false;
+  stage.classList.remove('dragging');
+}
+
+stage.addEventListener('pointerup', stopDragging);
+stage.addEventListener('pointercancel', stopDragging);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeViewer();
+});
+
+document.addEventListener('fullscreenchange', () => {
+  if (document.fullscreenElement === viewer) {
+    fitImage();
+  } else {
+    viewer.classList.remove('open');
+  }
+});
+
+document.addEventListener('webkitfullscreenchange', () => {
+  if (document.webkitFullscreenElement === viewer) {
+    fitImage();
+  } else {
+    viewer.classList.remove('open');
+  }
+});
+
+window.addEventListener('resize', () => {
+  if (viewer.classList.contains('open')) {
+    fitImage();
+  }
+});
+
+/* 시작 */
 
 galleries.forEach(createGallery);
 
 </script>
-
 </body>
 </html>
