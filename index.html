@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: #333;
+  font-family: Arial, sans-serif;
+}
+
+.portfolio {
+  max-width: 1000px;
+  margin: auto;
+  padding: 16px;
+}
+
+h2 {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  margin: 30px 0 20px;
+  text-align: center;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.artwork {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #f4f4f4;
+  cursor: pointer;
+}
+
+.artwork img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s;
+}
+
+.artwork:hover img {
+  transform: scale(1.015);
+}
+
+.controls {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 40px;
+  font-size: 13px;
+  color: #777;
+}
+
+button {
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+button:hover {
+  background: #f0f0f0;
+}
+
+button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.slider {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #f7f7f7;
+}
+
+.slider img {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: pointer;
+}
+
+.prev, .next {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.prev { left: 12px; }
+.next { right: 12px; }
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ddd;
+  cursor: pointer;
+}
+
+.dot.active {
+  background: #555;
+}
+
+.lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  z-index: 999;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-out;
+}
+
+.lightbox img {
+  max-width: 95%;
+  max-height: 92vh;
+  object-fit: contain;
+}
+
+@media (max-width: 600px) {
+  .portfolio { padding: 8px; }
+  .gallery { gap: 8px; }
+  .artwork { border-radius: 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<main class="portfolio">
+
+  <h2>ILLUSTRATION</h2>
+
+  <div class="gallery" id="gallery"></div>
+
+  <div class="controls">
+    <button id="prevPage" onclick="changePage(-1)" aria-label="이전 페이지">‹</button>
+    <span id="pageNumber"></span>
+    <button id="nextPage" onclick="changePage(1)" aria-label="다음 페이지">›</button>
+  </div>
+
+  <h2>CHARACTER DESIGN</h2>
+
+  <div class="slider">
+    <img id="slideImage" alt="캐릭터 디자인" onclick="openImage(this.src)">
+    <button class="prev" onclick="changeSlide(-1)" aria-label="이전 작품">‹</button>
+    <button class="next" onclick="changeSlide(1)" aria-label="다음 작품">›</button>
+  </div>
+
+  <div class="dots" id="dots"></div>
+
+</main>
+
+<div class="lightbox" id="lightbox" onclick="closeImage()">
+  <img id="largeImage" alt="확대 작품">
+</div>
+
+<script>
+
+// 일러스트 이미지 목록
+const illustrations = [
+  "images/illust01.jpg",
+  "images/illust02.jpg",
+  "images/illust03.jpg",
+  "images/illust04.jpg",
+  "images/illust05.jpg",
+  "images/illust06.jpg",
+  "images/illust07.jpg",
+  "images/illust08.jpg"
+];
+
+// 캐릭터 디자인 이미지 목록
+const characters = [
+  "images/character01.jpg",
+  "images/character02.jpg",
+  "images/character03.jpg"
+];
+
+let page = 0;
+let slide = 0;
+const perPage = 4;
+
+function renderGallery() {
+  const gallery = document.getElementById("gallery");
+  gallery.innerHTML = "";
+
+  const images = illustrations.slice(
+    page * perPage,
+    (page + 1) * perPage
+  );
+
+  images.forEach((src, i) => {
+    const item = document.createElement("div");
+    item.className = "artwork";
+
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = "일러스트 " + (page * perPage + i + 1);
+    img.loading = "lazy";
+
+    item.appendChild(img);
+    item.onclick = () => openImage(src);
+    gallery.appendChild(item);
+  });
+
+  const total = Math.ceil(illustrations.length / perPage);
+
+  document.getElementById("pageNumber").textContent =
+    `${page + 1} / ${total}`;
+
+  document.getElementById("prevPage").disabled = page === 0;
+  document.getElementById("nextPage").disabled = page >= total - 1;
+}
+
+function changePage(direction) {
+  const total = Math.ceil(illustrations.length / perPage);
+  page = Math.max(0, Math.min(total - 1, page + direction));
+  renderGallery();
+}
+
+function renderSlide() {
+  document.getElementById("slideImage").src = characters[slide];
+
+  const dots = document.getElementById("dots");
+  dots.innerHTML = "";
+
+  characters.forEach((src, index) => {
+    const dot = document.createElement("span");
+    dot.className = index === slide ? "dot active" : "dot";
+    dot.onclick = () => {
+      slide = index;
+      renderSlide();
+    };
+    dots.appendChild(dot);
+  });
+}
+
+function changeSlide(direction) {
+  slide = (slide + direction + characters.length) % characters.length;
+  renderSlide();
+}
+
+function openImage(src) {
+  document.getElementById("largeImage").src = src;
+  document.getElementById("lightbox").style.display = "flex";
+}
+
+function closeImage() {
+  document.getElementById("lightbox").style.display = "none";
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeImage();
+});
+
+renderGallery();
+renderSlide();
+
+</script>
+</body>
+</html>
