@@ -232,14 +232,14 @@ h2 {
 ================================= */
 
 const illustrations = [
-  "images/illust01.jpg",
-  "images/illust02.jpg",
-  "images/illust03.jpg",
-  "images/illust04.jpg",
-  "images/illust05.jpg",
-  "images/illust06.jpg",
-  "images/illust07.jpg",
-  "images/illust08.jpg"
+  "images/illust01.png",
+  "images/illust02.png",
+  "images/illust03.png",
+  "images/illust04.png",
+  "images/illust05.png",
+  "images/illust06.png",
+  "images/illust07.png",
+  "images/illust08.png"
 ];
 
 
@@ -248,9 +248,9 @@ const illustrations = [
 ================================= */
 
 const characters = [
-  "images/character01.jpg",
-  "images/character02.jpg",
-  "images/character03.jpg"
+  "images/character01.png",
+  "images/character02.png",
+  "images/character03.png"
 ];
 
 
@@ -259,9 +259,9 @@ const characters = [
 ================================= */
 
 const references = [
-  "images/reference01.jpg",
-  "images/reference02.jpg",
-  "images/reference03.jpg"
+  "images/reference01.png",
+  "images/reference02.png",
+  "images/reference03.png"
 ];
 
 
@@ -422,7 +422,18 @@ function createGallery(gallery) {
   prev.onclick = () => move(-1);
   next.onclick = () => move(1);
 
-  img.onclick = () => openImage(img.src);
+
+  /* 이미지 클릭 시 확대 */
+
+  let lastSwipe = 0;
+
+  img.onclick = () => {
+
+    if (Date.now() - lastSwipe < 400) return;
+
+    openImage(img.src);
+
+  };
 
 
   /* 모바일 터치 슬라이드 */
@@ -440,8 +451,14 @@ function createGallery(gallery) {
     const distance =
       e.changedTouches[0].clientX - touchStart;
 
-    if (distance > 50) move(-1);
-    if (distance < -50) move(1);
+    if (Math.abs(distance) > 50) {
+
+      lastSwipe = Date.now();
+
+      if (distance > 50) move(-1);
+      if (distance < -50) move(1);
+
+    }
 
   }, { passive: true });
 
