@@ -15,7 +15,7 @@
 body {
   margin: 0;
   background: #ffffff;
-  color: #333;
+  color: #333333;
   font-family: Arial, sans-serif;
 }
 
@@ -26,7 +26,7 @@ body {
 }
 
 section {
-  margin-bottom: 50px;
+  margin-bottom: 60px;
 }
 
 h2 {
@@ -34,25 +34,53 @@ h2 {
   font-weight: 400;
   letter-spacing: 3px;
   text-align: center;
-  margin: 20px 0;
+  margin: 25px 0;
 }
+
+/* 슬라이드 영역 */
 
 .slider {
   position: relative;
-  width: 100%;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
   overflow: hidden;
   border-radius: 20px;
-  background: #f5f5f5;
-  aspect-ratio: 4 / 3;
+  background: transparent;
 }
 
+/* 이미지 크기 자동 조절 */
+
 .slider img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
   display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 20px;
   cursor: zoom-in;
 }
+
+/* 이미지가 없을 때 */
+
+.placeholder {
+  width: min(600px, 85vw);
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #f5f5f5;
+  color: #aaaaaa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  border-radius: 20px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* 좌우 화살표 */
 
 .arrow {
   position: absolute;
@@ -60,13 +88,16 @@ h2 {
   transform: translateY(-50%);
   width: 36px;
   height: 36px;
-  border: 1px solid #ddd;
+  padding: 0;
+  border: 1px solid #dddddd;
   border-radius: 50%;
   background: rgba(255,255,255,0.9);
-  color: #333;
-  font-size: 22px;
+  color: #333333;
+  font-size: 24px;
+  line-height: 1;
   cursor: pointer;
   z-index: 10;
+  transition: background 0.2s;
 }
 
 .arrow:hover {
@@ -74,17 +105,20 @@ h2 {
 }
 
 .prev {
-  left: 15px;
+  left: 12px;
 }
 
 .next {
-  right: 15px;
+  right: 12px;
 }
+
+/* 하단 페이지 점 */
 
 .dots {
   display: flex;
   justify-content: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: 16px;
 }
 
@@ -94,13 +128,15 @@ h2 {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #ddd;
+  background: #dddddd;
   cursor: pointer;
 }
 
 .dot.active {
-  background: #555;
+  background: #555555;
 }
+
+/* 이미지 확대 화면 */
 
 .lightbox {
   display: none;
@@ -111,13 +147,27 @@ h2 {
   align-items: center;
   justify-content: center;
   cursor: zoom-out;
+  padding: 20px;
 }
 
 .lightbox img {
-  max-width: 95%;
+  max-width: 100%;
   max-height: 95vh;
   object-fit: contain;
 }
+
+.close {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  border: none;
+  background: transparent;
+  color: white;
+  font-size: 32px;
+  cursor: pointer;
+}
+
+/* 모바일 화면 */
 
 @media (max-width: 600px) {
 
@@ -125,14 +175,25 @@ h2 {
     padding: 10px;
   }
 
-  .slider {
+  section {
+    margin-bottom: 40px;
+  }
+
+  h2 {
+    font-size: 14px;
+    letter-spacing: 2px;
+  }
+
+  .slider,
+  .slider img,
+  .placeholder {
     border-radius: 12px;
   }
 
   .arrow {
     width: 28px;
     height: 28px;
-    font-size: 18px;
+    font-size: 20px;
   }
 
   .prev {
@@ -150,63 +211,25 @@ h2 {
 
 <body>
 
-<main class="portfolio">
+<main class="portfolio" id="portfolio"></main>
 
-  <!-- 일러스트 -->
-
-  <section>
-    <h2>ILLUSTRATION</h2>
-
-    <div class="slider">
-      <img id="illustImage" alt="일러스트">
-
-      <button class="arrow prev"
-        onclick="changeSlide('illust', -1)"
-        aria-label="이전 일러스트">‹</button>
-
-      <button class="arrow next"
-        onclick="changeSlide('illust', 1)"
-        aria-label="다음 일러스트">›</button>
-    </div>
-
-    <div class="dots" id="illustDots"></div>
-  </section>
-
-
-  <!-- 캐릭터 디자인 -->
-
-  <section>
-    <h2>CHARACTER DESIGN</h2>
-
-    <div class="slider">
-      <img id="characterImage" alt="캐릭터 디자인">
-
-      <button class="arrow prev"
-        onclick="changeSlide('character', -1)"
-        aria-label="이전 캐릭터">‹</button>
-
-      <button class="arrow next"
-        onclick="changeSlide('character', 1)"
-        aria-label="다음 캐릭터">›</button>
-    </div>
-
-    <div class="dots" id="characterDots"></div>
-  </section>
-
-</main>
-
-
-<!-- 이미지 확대 -->
+<!-- 이미지 확대 화면 -->
 
 <div class="lightbox" id="lightbox"
-  onclick="closeImage()">
-  <img id="largeImage" alt="확대 이미지">
-</div>
+     onclick="closeImage()">
 
+  <button class="close"
+          aria-label="닫기">×</button>
+
+  <img id="largeImage" alt="확대 이미지">
+
+</div>
 
 <script>
 
-// 일러스트 이미지 목록
+/* =================================
+   일러스트 이미지 목록
+================================= */
 
 const illustrations = [
   "images/illust01.jpg",
@@ -220,7 +243,9 @@ const illustrations = [
 ];
 
 
-// 캐릭터 디자인 이미지 목록
+/* =================================
+   캐릭터 디자인 이미지 목록
+================================= */
 
 const characters = [
   "images/character01.jpg",
@@ -229,86 +254,214 @@ const characters = [
 ];
 
 
-const galleries = {
-  illust: {
+/* =================================
+   원화 · 삼면도 이미지 목록
+================================= */
+
+const references = [
+  "images/reference01.jpg",
+  "images/reference02.jpg",
+  "images/reference03.jpg"
+];
+
+
+/* 카테고리 설정 */
+
+const galleries = [
+  {
+    title: "ILLUSTRATION",
     images: illustrations,
-    index: 0,
-    imageId: "illustImage",
-    dotsId: "illustDots"
+    index: 0
   },
-
-  character: {
+  {
+    title: "CHARACTER DESIGN",
     images: characters,
-    index: 0,
-    imageId: "characterImage",
-    dotsId: "characterDots"
+    index: 0
+  },
+  {
+    title: "REFERENCE SHEET",
+    images: references,
+    index: 0
   }
-};
+];
 
 
-function renderSlide(type) {
+/* 슬라이드 생성 */
 
-  const gallery = galleries[type];
+function createGallery(gallery) {
 
-  const img = document.getElementById(
-    gallery.imageId
-  );
+  const section = document.createElement("section");
 
-  const dots = document.getElementById(
-    gallery.dotsId
-  );
+  section.innerHTML = `
+    <h2>${gallery.title}</h2>
 
-  dots.innerHTML = "";
+    <div class="slider">
 
-  if (!gallery.images.length) {
-    img.removeAttribute("src");
-    return;
+      <div class="placeholder">
+        이미지 준비 중
+      </div>
+
+      <img alt="${gallery.title}" hidden>
+
+      <button class="arrow prev"
+              aria-label="이전 작품"
+              hidden>‹</button>
+
+      <button class="arrow next"
+              aria-label="다음 작품"
+              hidden>›</button>
+
+    </div>
+
+    <div class="dots"></div>
+  `;
+
+  document.getElementById("portfolio")
+    .appendChild(section);
+
+  const img = section.querySelector("img");
+  const placeholder = section.querySelector(".placeholder");
+  const prev = section.querySelector(".prev");
+  const next = section.querySelector(".next");
+  const dots = section.querySelector(".dots");
+
+  let validImages = [];
+
+
+  /* 등록된 이미지만 표시 */
+
+  function checkImage(src) {
+
+    return new Promise(resolve => {
+
+      const test = new Image();
+
+      test.onload = () => resolve(src);
+      test.onerror = () => resolve(null);
+
+      test.src = src;
+
+    });
+
   }
 
-  img.src = gallery.images[gallery.index];
+
+  /* 슬라이드 화면 갱신 */
+
+  function render() {
+
+    dots.innerHTML = "";
+
+    if (!validImages.length) {
+
+      img.hidden = true;
+      placeholder.hidden = false;
+      prev.hidden = true;
+      next.hidden = true;
+
+      return;
+
+    }
+
+    img.src = validImages[gallery.index];
+
+    img.hidden = false;
+    placeholder.hidden = true;
+
+    prev.hidden = validImages.length < 2;
+    next.hidden = validImages.length < 2;
+
+    if (validImages.length > 1) {
+
+      validImages.forEach((src, index) => {
+
+        const dot = document.createElement("button");
+
+        dot.className =
+          index === gallery.index
+          ? "dot active"
+          : "dot";
+
+        dot.setAttribute(
+          "aria-label",
+          "작품 " + (index + 1)
+        );
+
+        dot.onclick = () => {
+
+          gallery.index = index;
+          render();
+
+        };
+
+        dots.appendChild(dot);
+
+      });
+
+    }
+
+  }
+
+
+  /* 이전 · 다음 이미지 */
+
+  function move(direction) {
+
+    const length = validImages.length;
+
+    if (!length) return;
+
+    gallery.index =
+      (gallery.index + direction + length)
+      % length;
+
+    render();
+
+  }
+
+  prev.onclick = () => move(-1);
+  next.onclick = () => move(1);
 
   img.onclick = () => openImage(img.src);
 
-  gallery.images.forEach((src, index) => {
 
-    const dot = document.createElement("button");
+  /* 모바일 터치 슬라이드 */
 
-    dot.className =
-      index === gallery.index
-      ? "dot active"
-      : "dot";
+  let touchStart = 0;
 
-    dot.setAttribute(
-      "aria-label",
-      "작품 " + (index + 1)
-    );
+  img.addEventListener("touchstart", e => {
 
-    dot.onclick = () => {
-      gallery.index = index;
-      renderSlide(type);
-    };
+    touchStart = e.changedTouches[0].clientX;
 
-    dots.appendChild(dot);
+  }, { passive: true });
+
+  img.addEventListener("touchend", e => {
+
+    const distance =
+      e.changedTouches[0].clientX - touchStart;
+
+    if (distance > 50) move(-1);
+    if (distance < -50) move(1);
+
+  }, { passive: true });
+
+
+  /* 존재하는 이미지 불러오기 */
+
+  Promise.all(
+    gallery.images.map(checkImage)
+  ).then(results => {
+
+    validImages = results.filter(Boolean);
+
+    render();
 
   });
 
 }
 
 
-function changeSlide(type, direction) {
-
-  const gallery = galleries[type];
-  const length = gallery.images.length;
-
-  if (!length) return;
-
-  gallery.index =
-    (gallery.index + direction + length) % length;
-
-  renderSlide(type);
-
-}
-
+/* 이미지 확대 */
 
 function openImage(src) {
 
@@ -317,16 +470,24 @@ function openImage(src) {
   document.getElementById("lightbox")
     .style.display = "flex";
 
+  document.body.style.overflow = "hidden";
+
 }
 
+
+/* 이미지 확대 닫기 */
 
 function closeImage() {
 
   document.getElementById("lightbox")
     .style.display = "none";
 
+  document.body.style.overflow = "";
+
 }
 
+
+/* ESC 키로 확대 화면 닫기 */
 
 document.addEventListener("keydown", e => {
 
@@ -337,8 +498,9 @@ document.addEventListener("keydown", e => {
 });
 
 
-renderSlide("illust");
-renderSlide("character");
+/* 전체 카테고리 실행 */
+
+galleries.forEach(createGallery);
 
 </script>
 
