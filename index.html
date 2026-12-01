@@ -8,7 +8,7 @@
 @media(max-width:600px){.gallery{position:relative;gap:0}.area{max-width:100%;}.gallery .arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:1;background:rgba(255,255,255,.8);width:28px}.gallery .prev{left:0}.gallery .next{right:0}.controls{bottom:4px;padding:4px}.viewer-nav{padding:6px}}
 
 .process-image{display:block;width:100%;padding:0;border:0;margin:0 auto 24px;background:transparent;cursor:zoom-in}.process-image img{display:block;width:100%;height:auto;max-width:100%;margin:auto}.process-image:focus-visible{outline:1px solid #607b38}
-#stage{inset:52px 0 64px}#zoomImage{width:auto;height:auto;max-width:none;max-height:none}html.embedded-page,html.embedded-page body{overflow:hidden} .scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+#stage{inset:52px 0 64px}#zoomImage{width:auto;height:auto;max-width:none;max-height:none}html.embedded-page,html.embedded-page body{overflow-x:hidden;overflow-y:auto} .scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
 @media(max-width:600px){#stage{inset:44px 0 48px}}
 .controls{background:transparent!important;padding:0!important;gap:8px!important}.controls .viewer-button{border:0!important;background:transparent!important;box-shadow:none!important;min-width:36px;min-height:40px;padding:4px 8px!important;font-size:19px;color:#555;cursor:pointer}.controls #original{font-size:13px;min-width:52px;font-variant-numeric:tabular-nums}.controls #fit{border-left:1px solid #ddd!important;margin-left:4px;padding-left:14px!important}.controls .viewer-button:hover{color:#607b38}.controls .viewer-button:focus-visible{outline:1px solid #607b38}</style></head><body><main id="portfolio">
 <hr class="separator"><section class="narrow"><h2>INFORMATION</h2><p class="intro">작업 의뢰 전 아래 안내사항을 확인해 주세요.</p>
@@ -31,7 +31,7 @@
 <script>
 const $=id=>document.getElementById(id), portfolio=$('portfolio'), embedded=parent!==window;
 if(embedded)document.documentElement.classList.add('embedded-page');
-function syncHeight(){if(embedded)parent.postMessage({type:'embedHeight',height:Math.ceil(portfolio.getBoundingClientRect().height)+2},'*')}
+function syncHeight(){if(embedded)parent.postMessage({type:'embedHeight',height:Math.ceil(portfolio.getBoundingClientRect().bottom+window.scrollY)+8},'*')}
 if(window.ResizeObserver)new ResizeObserver(syncHeight).observe(portfolio);
 addEventListener('load',syncHeight);addEventListener('resize',syncHeight);addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='requestHeight')syncHeight()});if(embedded)setInterval(syncHeight,1000);if(document.fonts)document.fonts.ready.then(syncHeight);
 const selected={purpose:'',type:''};
